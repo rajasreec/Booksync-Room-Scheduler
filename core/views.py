@@ -18,7 +18,17 @@ User = get_user_model()
 # -------------------------
 def is_admin(user):
     return user.is_staff or user.is_superuser
+def is_principal(user):
+    return user.role == 'principal'
 
+def is_hod(user):
+    return user.role == 'hod'
+
+def is_staff_user(user):
+    return user.role == 'staff'
+
+def is_principal_or_hod(user):
+    return user.role in ['principal', 'hod']
 
 # -------------------------
 # Home Page
@@ -95,7 +105,7 @@ def dashboard(request):
         .values("room").distinct().count()
 
     pending_count = Booking.objects.filter(status="Pending").count()
-
+    pending_bookings = Booking.objects.filter(status="Pending")
     available_rooms_today = total_rooms - booked_rooms_today
 
     recent_bookings = Booking.objects.order_by("-date")[:5]
@@ -106,6 +116,7 @@ def dashboard(request):
         "available_rooms_today": available_rooms_today,
         "recent_bookings": recent_bookings,
         "pending_count": pending_count,
+        "pending_bookings": pending_bookings,
     }
 
     return render(request, "dashboard.html", context)
@@ -124,7 +135,7 @@ def view_rooms(request):
 # Add Room (Admin only)
 # -------------------------
 @login_required
-@user_passes_test(is_admin)
+@user_passes_test(is_principal_or_hod)
 def add_room(request):
 
     if request.method == "POST":
@@ -143,6 +154,7 @@ def add_room(request):
 # Create Booking
 # -------------------------
 @login_required
+@user_passes_test(is_principal_or_hod)
 def create_booking(request):
 
     blocks = Block.objects.all()
@@ -222,7 +234,7 @@ def booking_detail(request, booking_id):
 # Approve Booking
 # -------------------------
 @login_required
-@user_passes_test(is_admin)
+@user_passes_test(is_principal)
 def approve_booking(request, booking_id):
 
     booking = get_object_or_404(Booking, id=booking_id)
@@ -237,7 +249,7 @@ def approve_booking(request, booking_id):
 # Reject Booking
 # -------------------------
 @login_required
-@user_passes_test(is_admin)
+@user_passes_test(is_principal)
 def reject_booking(request, booking_id):
 
     booking = get_object_or_404(Booking, id=booking_id)

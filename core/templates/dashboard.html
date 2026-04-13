@@ -31,6 +31,7 @@
   <!-- Quick Actions -->
   <div class="mt-4">
     <!-- Create Booking -->
+     {% if user.role == 'principal' or user.role == 'hod' %}
     <a
       href="{% url 'create_booking' %}"
       class="btn btn-lg me-2"
@@ -44,8 +45,10 @@
     >
       Create Booking
     </a>
+    {% endif %}
 
-    {% if user.is_superuser %}
+
+  {% if user.role == 'principal' %}
 <a href="{% url 'approve_bookings' %}" 
    class="btn btn-lg me-2 position-relative"
    style="background: linear-gradient(45deg, #28a745, #218838);
@@ -82,7 +85,7 @@
 {% endif %}
 
     <!-- Add Room -->
-    {% if user.is_superuser %}
+    {% if user.role == 'principal' or user.role == 'hod' %}
     <a
       href="{% url 'add_room' %}"
       class="btn btn-lg me-2"
@@ -153,7 +156,7 @@
   </table>
 
   <!-- Pending Booking Requests -->
-  {% if user.is_superuser and pending_bookings %}
+  {% if user.role == 'principal' and pending_bookings %}
   <h3 class="mt-5">Pending Booking Requests</h3>
 
   <table class="table table-bordered table-striped">
@@ -176,14 +179,14 @@
         <td>
           <a
             class="btn btn-sm btn-success"
-            href="{% url 'update_booking_status' booking.id 'approve' %}"
+            href="{% url 'approve_booking' booking.id %}"
           >
             Approve
           </a>
 
           <a
             class="btn btn-sm btn-danger"
-            href="{% url 'update_booking_status' booking.id 'reject' %}"
+            href="{% url 'reject_booking' booking.id %}"
           >
             Reject
           </a>

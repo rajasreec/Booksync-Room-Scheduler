@@ -1,19 +1,473 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Add Room</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Add Room | Pastel Harmony</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(145deg, #f9f1e0, #f3e8f0, #e0f3e8);
+            min-height: 100vh;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:20px;
+        }
+
+        .card {
+            width:100%;
+            max-width:700px;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(8px);
+            border-radius:25px;
+            box-shadow:0 20px 40px rgba(0,0,0,0.15);
+            overflow:hidden;
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .header {
+            background: linear-gradient(115deg,#fad0c4,#fadadd,#c4e0fa);
+            text-align:center;
+            padding:25px;
+        }
+
+        .header i {
+            font-size:40px;
+            margin-bottom:10px;
+            color:#b56576;
+            background: rgba(255,245,235,0.5);
+            padding: 12px;
+            border-radius: 60px;
+        }
+
+        .header h2 {
+            font-size:26px;
+            color:#3a2c2a;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 0.85rem;
+            color: #6b4e44;
+            margin-top: 5px;
+        }
+
+        .body {
+            padding:25px;
+        }
+
+        form p {
+            margin-bottom:18px;
+            display:flex;
+            flex-direction:column;
+        }
+
+        label {
+            font-weight:600;
+            margin-bottom:6px;
+            color:#5a4a45;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        label i {
+            color: #e0a48b;
+            font-size: 0.8rem;
+        }
+
+        input, select, textarea {
+            padding:12px 15px;
+            border-radius:25px;
+            border:1.5px solid #e6d5c3;
+            outline:none;
+            font-family:inherit;
+            transition:0.3s;
+            background-color: #fffef8;
+            font-size: 0.9rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color:#f7b2a1;
+            box-shadow:0 0 0 3px rgba(247,178,161,0.2);
+            background-color: #ffffff;
+        }
+
+        textarea { 
+            min-height:80px; 
+            resize:vertical;
+            border-radius: 20px;
+        }
+
+        /* checkbox/radio styling */
+        input[type="checkbox"], input[type="radio"] {
+            width: auto;
+            margin-right: 8px;
+            accent-color: #e0a48b;
+        }
+
+        form p:has(input[type="checkbox"]) {
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .helptext {
+            font-size: 0.7rem;
+            color: #aa8e82;
+            margin-top: 4px;
+            padding-left: 10px;
+        }
+
+        .errorlist {
+            list-style: none;
+            background: #ffeae6;
+            border-left: 4px solid #f2a07e;
+            padding: 8px 12px;
+            border-radius: 15px;
+            margin-bottom: 8px;
+            font-size: 0.75rem;
+            color: #b45f4b;
+            font-weight: 600;
+        }
+
+        .actions {
+            display:flex;
+            gap:12px;
+            margin-top:25px;
+            flex-wrap:wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(115deg,#fbc8b5,#f5bca8);
+            border:none;
+            padding:12px 24px;
+            border-radius:30px;
+            font-weight:700;
+            cursor:pointer;
+            color:#4a2f28;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .btn-primary i {
+            font-size: 0.9rem;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(115deg,#f7af96,#f2a185);
+            transform: scale(0.98);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background:#f7efe9;
+            border:1.5px solid #e6c9b8;
+            padding:12px 22px;
+            border-radius:30px;
+            cursor:pointer;
+            font-weight:600;
+            color:#8f6b5a;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background:#ffeadd;
+            border-color:#efb8a4;
+            transform: scale(0.98);
+        }
+
+        .msg {
+            display:none;
+            margin-bottom:18px;
+            padding:12px 15px;
+            border-radius:20px;
+            background:#eef6e8;
+            color:#4f6b4f;
+            font-weight: 500;
+            border-left: 5px solid #bdd9b2;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .msg i {
+            font-size: 1rem;
+        }
+
+        /* Required star */
+        .req-star {
+            color: #f2a07e;
+            margin-left: 4px;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 550px) {
+            .body {
+                padding: 20px;
+            }
+            .actions {
+                flex-direction: column;
+            }
+            .btn-primary, .btn-secondary {
+                justify-content: center;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-<h2>Add Room Page</h2>
+<div class="card">
 
-<form method="POST">
-    {% csrf_token %}
+    <div class="header">
+        <i class="fas fa-hotel"></i>
+        <h2>Add Room</h2>
+    </div>
 
-    {{ form.as_p }}
+    <div class="body">
 
-    <button type="submit">Add Room</button>
-</form>
+        <div id="msg" class="msg">
+            <i class="fas fa-seedling"></i>
+            <span id="msgText"></span>
+        </div>
+
+        <form method="POST" id="roomForm">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <div class="actions">
+                <button type="submit" class="btn-primary" id="saveBtn">
+                    <i class="fas fa-save"></i> Save Room
+                </button>
+
+                <button type="button" class="btn-secondary" id="clearBtn">
+                    <i class="fas fa-eraser"></i> Clear
+                </button>
+
+                <button type="button" class="btn-secondary" id="cancelBtn">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+(function () {
+    const form = document.getElementById("roomForm");
+    const msgBox = document.getElementById("msg");
+    const msgText = document.getElementById("msgText");
+
+    // Function to show message
+    function showMsg(text, isError = false) {
+        msgBox.style.display = "flex";
+        msgText.innerText = text;
+        if (isError) {
+            msgBox.style.background = "#ffeae6";
+            msgBox.style.borderLeftColor = "#f2a07e";
+            msgBox.style.color = "#b45f4b";
+        } else {
+            msgBox.style.background = "#eef6e8";
+            msgBox.style.borderLeftColor = "#bdd9b2";
+            msgBox.style.color = "#4f6b4f";
+        }
+        setTimeout(() => {
+            msgBox.style.display = "none";
+        }, 2500);
+    }
+
+    // Clear all form fields
+    function clearForm() {
+        const allInputs = form.querySelectorAll('input:not([type="submit"]):not([type="button"]), select, textarea');
+        allInputs.forEach(field => {
+            if (field.type === 'checkbox' || field.type === 'radio') {
+                field.checked = false;
+            } else {
+                field.value = '';
+            }
+        });
+        // Also clear any error messages visible
+        const errorDivs = document.querySelectorAll('.errorlist');
+        errorDivs.forEach(err => err.remove());
+        showMsg("✨ Form cleared — ready for a new room", false);
+    }
+
+    // Cancel action
+    function cancelForm() {
+        if (confirm("🌸 Cancel adding room? Any entered info will be cleared.")) {
+            clearForm();
+        }
+    }
+
+    // Add required field asterisk styling
+    function addRequiredStars() {
+        const labels = form.querySelectorAll('label');
+        labels.forEach(label => {
+            const forAttr = label.getAttribute('for');
+            if (forAttr) {
+                const inputField = document.getElementById(forAttr);
+                if (inputField && inputField.hasAttribute('required')) {
+                    if (!label.querySelector('.req-star')) {
+                        const starSpan = document.createElement('span');
+                        starSpan.className = 'req-star';
+                        starSpan.innerHTML = '*';
+                        label.appendChild(starSpan);
+                    }
+                }
+            } else {
+                // fallback: check inside the same paragraph
+                const parentP = label.closest('p');
+                if (parentP) {
+                    const inp = parentP.querySelector('input, select, textarea');
+                    if (inp && inp.hasAttribute('required')) {
+                        if (!label.querySelector('.req-star')) {
+                            const starSpan = document.createElement('span');
+                            starSpan.className = 'req-star';
+                            starSpan.innerHTML = '*';
+                            label.appendChild(starSpan);
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Style any existing errors on page load (from server-side validation)
+    function styleErrors() {
+        const errorLists = document.querySelectorAll('.errorlist');
+        errorLists.forEach(err => {
+            err.style.backgroundColor = '#ffeae6';
+            err.style.borderLeftColor = '#f2a07e';
+            err.style.borderRadius = '15px';
+            err.style.padding = '6px 12px';
+            err.style.marginBottom = '8px';
+            const parentP = err.closest('p');
+            if (parentP) {
+                const fieldElem = parentP.querySelector('input, select, textarea');
+                if (fieldElem) {
+                    fieldElem.style.borderColor = '#f2a07e';
+                    fieldElem.style.backgroundColor = '#fff7f2';
+                }
+            }
+        });
+        if (errorLists.length > 0) {
+            showMsg("💬 Please check the highlighted fields", true);
+        }
+    }
+
+    // Add icons to labels if they don't have icons
+    function addLabelIcons() {
+        const labels = form.querySelectorAll('label');
+        const iconMap = {
+            'room_name': 'fa-bed',
+            'room_type': 'fa-couch',
+            'room_capacity': 'fa-users',
+            'block': 'fa-cube',
+            'floor': 'fa-layer-group'
+        };
+        labels.forEach(label => {
+            const text = label.innerText.toLowerCase();
+            if (!label.querySelector('i')) {
+                for (let [key, icon] of Object.entries(iconMap)) {
+                    if (text.includes(key.replace('_', ' ')) || text.includes(key)) {
+                        const iconElem = document.createElement('i');
+                        iconElem.className = `fas ${icon}`;
+                        label.insertBefore(iconElem, label.firstChild);
+                        break;
+                    }
+                }
+            }
+        });
+    }
+
+    // Fix checkbox/radio alignment
+    function alignCheckboxes() {
+        const checkRadioGroups = form.querySelectorAll('p:has(input[type="checkbox"]), p:has(input[type="radio"])');
+        checkRadioGroups.forEach(p => {
+            p.style.display = 'flex';
+            p.style.flexDirection = 'row';
+            p.style.alignItems = 'center';
+            p.style.gap = '12px';
+            p.style.flexWrap = 'wrap';
+        });
+    }
+
+    // Submit handler with loading state
+    form.addEventListener("submit", function(e) {
+        const submitBtn = document.getElementById('saveBtn');
+        if (submitBtn) {
+            const originalHtml = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Saving...';
+            submitBtn.disabled = true;
+            
+            // Re-enable after a short timeout if somehow the form doesn't submit immediately
+            // But the form will submit normally; this is just visual feedback
+            setTimeout(() => {
+                if (submitBtn.disabled) {
+                    submitBtn.innerHTML = originalHtml;
+                    submitBtn.disabled = false;
+                }
+            }, 5000);
+        }
+        showMsg("📝 Submitting room details...", false);
+        // Allow form to submit naturally
+        return true;
+    });
+
+    // Buttons event listeners
+    document.getElementById("clearBtn").addEventListener("click", clearForm);
+    document.getElementById("cancelBtn").addEventListener("click", cancelForm);
+
+    // Initialize all enhancements
+    function init() {
+        addRequiredStars();
+        styleErrors();
+        addLabelIcons();
+        alignCheckboxes();
+        
+        // Also remove any unwanted placeholder examples if any exist (though Django may add its own)
+        const inputs = form.querySelectorAll('input, textarea');
+        inputs.forEach(input => {
+            // Don't set placeholder if it's a meaningful Django placeholder, but we keep them as is
+            // Just ensure no hardcoded example placeholders are added
+            if (input.placeholder && input.placeholder.includes('e.g.')) {
+                // Keep as is - Django might have useful placeholders
+            }
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+
+})();
+</script>
 
 </body>
 </html>
