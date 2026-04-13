@@ -1,169 +1,198 @@
-{% extends "base.html" %}
-{% block content %}
+{% extends "base.html" %} {% block content %}
 
 <div class="container mt-4">
+  <!-- Welcome Note -->
+  <div class="mb-4">
+    <h2>Welcome, {{ user.username }} 👋</h2>
+    <p class="text-muted">Here is your booking overview for today.</p>
+  </div>
 
-    <!-- Welcome Note -->
-    <div class="mb-4">
-        <h2>Welcome, {{ user.username }} 👋</h2>
-        <p class="text-muted">Here is your booking overview for today.</p>
-    </div>
-
-    <!-- Statistics Cards -->
-       <div class="row text-center mt-4">
-
-        <div class="col-md-4 mb-3">
-            <div class="card shadow-sm border-0 bg-primary text-white">
-                <div class="card-body">
-                    <h5>Total Rooms</h5>
-                    <h3>{{ total_rooms }}</h3>
-                </div>
-            </div>
+  <!-- Statistics Cards -->
+  <div class="row text-center mt-4">
+    <div class="col-md-4 mb-3">
+      <div class="card shadow-sm border-0 bg-primary text-white">
+        <div class="card-body">
+          <h5>Total Rooms</h5>
+          <h3>{{ total_rooms }}</h3>
         </div>
-        
+      </div>
+    </div>
 
-        <div class="col-md-4 mb-3">
-            <a href="{% url 'available_rooms_today' %}" style="text-decoration: none;">
-                <div class="card shadow-sm border-0 bg-success text-white">
-                    <div class="card-body text-center">
-                        <h5>Available Room Today</h5>
-                        <h3>{{ available_rooms_today }}</h3>
-                    </div>
-                </div>
-            </a>
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-0 bg-success text-white">
+          <div class="card-body text-center">
+            <h5>Available Room Today</h5>
+            <h3>{{ available_rooms_today }}</h3>
+          </div>
         </div>
-
     </div>
+  </div>
 
-    <!-- Quick Actions -->
-    <div class="mt-4">
+  <!-- Quick Actions -->
+  <div class="mt-4">
+    <!-- Create Booking -->
+    <a
+      href="{% url 'create_booking' %}"
+      class="btn btn-lg me-2"
+      style="
+        background: linear-gradient(45deg, #6a5acd, #836fff);
+        color: white;
+        border-radius: 30px;
+        padding: 10px 25px;
+        border: none;
+      "
+    >
+      Create Booking
+    </a>
 
-        <!-- Create Booking -->
-        <a href="{% url 'create_booking' %}" 
-           class="btn btn-lg me-2"
-           style="background: linear-gradient(45deg, #6a5acd, #836fff); 
-                  color: white; 
-                  border-radius: 30px; 
-                  padding: 10px 25px; 
-                  border: none;">
-            Create Booking
-        </a>
+    {% if user.is_superuser %}
+<a href="{% url 'approve_bookings' %}" 
+   class="btn btn-lg me-2 position-relative"
+   style="background: linear-gradient(45deg, #28a745, #218838);
+          color: white;
+          border-radius: 30px;
+          padding: 10px 25px;
+          border: none;
+          overflow: visible;">
 
-        <!-- Approve Bookings -->
-        {% if user.is_superuser %}
-        <a href="{% url 'approve_bookings' %}" 
-           class="btn btn-lg me-2"
-           style="background: linear-gradient(45deg, #28a745, #218838); 
-                  color: white; 
-                  border-radius: 30px; 
-                  padding: 10px 25px; 
-                  border: none;">
-            Approve Bookings
-        </a>
-        {% endif %}
+    Approve Bookings
 
-        <!-- Add Room -->
-        {% if user.is_superuser %}
-        <a href="{% url 'add_room' %}" 
-           class="btn btn-lg me-2"
-           style="background: linear-gradient(45deg, #00c6ff, #0072ff); 
-                  color: white; 
-                  border-radius: 30px; 
-                  padding: 10px 25px; 
-                  border: none;">
-            Add Room
-        </a>
-        {% endif %}
-
-        <!-- View Rooms -->
-        <a href="{% url 'view_rooms' %}" 
-           class="btn btn-lg"
-           style="background: #6c757d; 
-                  color: white; 
-                  border-radius: 30px; 
-                  padding: 10px 25px; 
-                  border: none;">
-            View Rooms
-        </a>
-
-    </div>
-
-    <!-- Recent Bookings -->
-    <h3 class="mt-5">Recent Bookings</h3>
-
-    <table class="table table-bordered table-striped">
-        <thead class="table-light">
-            <tr>
-                <th>Room</th>
-                <th>Date</th>
-                <th>Department</th>
-                <th>Time</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for booking in recent_bookings %}
-            <tr>
-                <td>{{ booking.room.room_name }}</td>
-                <td>{{ booking.date }}</td>
-                <td>{{ booking.department.department_name }}</td>
-                <td>{{ booking.start_time }} - {{ booking.end_time }}</td>
-                <td>
-                    {% if booking.status == "Approved" %}
-                        <span class="badge bg-success">Approved</span>
-                    {% elif booking.status == "Pending" %}
-                        <span class="badge bg-warning text-dark">Pending</span>
-                    {% else %}
-                        <span class="badge bg-danger">Rejected</span>
-                    {% endif %}
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="5" class="text-center">No recent bookings</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
-    <!-- Pending Booking Requests -->
-    {% if user.is_superuser and pending_bookings %}
-    <h3 class="mt-5">Pending Booking Requests</h3>
-
-    <table class="table table-bordered table-striped">
-        <thead class="table-light">
-            <tr>
-                <th>User</th>
-                <th>Department</th>
-                <th>Room</th>
-                <th>Date</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for booking in pending_bookings %}
-            <tr>
-                <td>{{ booking.user.username }}</td>
-                <td>{{ booking.department.department_name }}</td>
-                <td>{{ booking.room.room_name }}</td>
-                <td>{{ booking.date }}</td>
-                <td>
-                    <a class="btn btn-sm btn-success"
-                       href="{% url 'update_booking_status' booking.id 'approve' %}">
-                       Approve
-                    </a>
-
-                    <a class="btn btn-sm btn-danger"
-                       href="{% url 'update_booking_status' booking.id 'reject' %}">
-                       Reject
-                    </a>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    {% if pending_count > 0 %}
+    <span style="
+        position:absolute;
+        top:-10px;
+        right:-12px;
+        background:#ff3b3b;
+        color:white;
+        border-radius:50%;
+        min-width:22px;
+        height:22px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:12px;
+        font-weight:bold;
+        box-shadow:0 0 6px rgba(0,0,0,0.2);
+    ">
+        {{ pending_count }}
+    </span>
     {% endif %}
 
+</a>
+{% endif %}
+
+    <!-- Add Room -->
+    {% if user.is_superuser %}
+    <a
+      href="{% url 'add_room' %}"
+      class="btn btn-lg me-2"
+      style="
+        background: linear-gradient(45deg, #00c6ff, #0072ff);
+        color: white;
+        border-radius: 30px;
+        padding: 10px 25px;
+        border: none;
+      "
+    >
+      Add Room
+    </a>
+    {% endif %}
+
+    <!-- View Rooms -->
+    <a
+      href="{% url 'view_rooms' %}"
+      class="btn btn-lg"
+      style="
+        background: #6c757d;
+        color: white;
+        border-radius: 30px;
+        padding: 10px 25px;
+        border: none;
+      "
+    >
+      View Rooms
+    </a>
+  </div>
+
+  <!-- Recent Bookings -->
+  <h3 class="mt-5">Recent Bookings</h3>
+
+  <table class="table table-bordered table-striped">
+    <thead class="table-light">
+      <tr>
+        <th>Room</th>
+        <th>Date</th>
+        <th>Department</th>
+        <th>Time</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for booking in recent_bookings %}
+      <tr>
+        <td>{{ booking.room.room_name }}</td>
+        <td>{{ booking.date }}</td>
+        <td>{{ booking.department.department_name }}</td>
+        <td>{{ booking.start_time }} - {{ booking.end_time }}</td>
+        <td>
+          {% if booking.status == "Approved" %}
+          <span class="badge bg-success">Approved</span>
+          {% elif booking.status == "Pending" %}
+          <span class="badge bg-warning text-dark">Pending</span>
+          {% else %}
+          <span class="badge bg-danger">Rejected</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="5" class="text-center">No recent bookings</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pending Booking Requests -->
+  {% if user.is_superuser and pending_bookings %}
+  <h3 class="mt-5">Pending Booking Requests</h3>
+
+  <table class="table table-bordered table-striped">
+    <thead class="table-light">
+      <tr>
+        <th>User</th>
+        <th>Department</th>
+        <th>Room</th>
+        <th>Date</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for booking in pending_bookings %}
+      <tr>
+        <td>{{ booking.user.username }}</td>
+        <td>{{ booking.department.department_name }}</td>
+        <td>{{ booking.room.room_name }}</td>
+        <td>{{ booking.date }}</td>
+        <td>
+          <a
+            class="btn btn-sm btn-success"
+            href="{% url 'update_booking_status' booking.id 'approve' %}"
+          >
+            Approve
+          </a>
+
+          <a
+            class="btn btn-sm btn-danger"
+            href="{% url 'update_booking_status' booking.id 'reject' %}"
+          >
+            Reject
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
 </div>
 
 {% endblock %}

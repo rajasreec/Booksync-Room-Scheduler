@@ -5,12 +5,14 @@
 </head>
 <body>
 
-<h2>Add New Room</h2>
+<h2>Add Room Page</h2>
 
 <form method="POST">
     {% csrf_token %}
+
     {{ form.as_p }}
-    <button type="submit">Save Room</button>
+
+    <button type="submit">Add Room</button>
 </form>
 
 </body>

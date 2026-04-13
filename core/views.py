@@ -2,24 +2,20 @@ from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import authenticate, login, logout, get_user_model
 from django.contrib.auth.decorators import login_required, user_passes_test
-from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib import messages
-from django.http import JsonResponse
-from .models import RoomType
-from django.db.models import Q
-from django.views.decorators.cache import never_cache
-from datetime import date
+from django.http import HttpResponse, JsonResponse
 
-from .models import Booking, Room, Block ,Department
+from django.db.models import Q
+
+from .models import Booking, Room, Block, Department
 from .forms import RoomForm
 
 User = get_user_model()
 
 
 # -------------------------
-# Helper Functions
+# Helper Function
 # -------------------------
-
 def is_admin(user):
     return user.is_staff or user.is_superuser
 
@@ -27,17 +23,14 @@ def is_admin(user):
 # -------------------------
 # Home Page
 # -------------------------
-
 def home(request):
     return redirect("login")
 
 
 # -------------------------
-# Register View (FIXED)
+# Register
 # -------------------------
-
 def register_view(request):
-
     if request.method == "POST":
         username = request.POST.get("username")
         email = request.POST.get("email")
@@ -60,11 +53,9 @@ def register_view(request):
 
 
 # -------------------------
-# Login View
+# Login
 # -------------------------
-
 def login_view(request):
-
     if request.method == "POST":
         username = request.POST.get("username")
         password = request.POST.get("password")
@@ -82,9 +73,8 @@ def login_view(request):
 
 
 # -------------------------
-# Logout View
+# Logout
 # -------------------------
-
 @login_required
 def logout_view(request):
     logout(request)
@@ -94,7 +84,6 @@ def logout_view(request):
 # -------------------------
 # Dashboard
 # -------------------------
-
 @login_required
 def dashboard(request):
 
@@ -103,26 +92,28 @@ def dashboard(request):
     total_rooms = Room.objects.count()
 
     booked_rooms_today = Booking.objects.filter(date=today) \
-                                         .values("room") \
-                                         .distinct() \
-                                         .count()
+        .values("room").distinct().count()
+
+    pending_count = Booking.objects.filter(status="Pending").count()
 
     available_rooms_today = total_rooms - booked_rooms_today
 
     recent_bookings = Booking.objects.order_by("-date")[:5]
 
-    return render(request, "dashboard.html", {
+    context = {
         "total_rooms": total_rooms,
         "booked_today": booked_rooms_today,
         "available_rooms_today": available_rooms_today,
         "recent_bookings": recent_bookings,
-    })
+        "pending_count": pending_count,
+    }
+
+    return render(request, "dashboard.html", context)
 
 
 # -------------------------
 # View Rooms
 # -------------------------
-
 @login_required
 def view_rooms(request):
     rooms = Room.objects.all()
@@ -130,8 +121,8 @@ def view_rooms(request):
 
 
 # -------------------------
-# Add Room (Admin Only)
-
+# Add Room (Admin only)
+# -------------------------
 @login_required
 @user_passes_test(is_admin)
 def add_room(request):
@@ -151,79 +142,85 @@ def add_room(request):
 # -------------------------
 # Create Booking
 # -------------------------
-
 @login_required
 def create_booking(request):
-        blocks = Block.objects.all()
-        rooms = Room.objects.none()  # empty by default
-        departments = Department.objects.all()
-        selected_block_name = request.GET.get('block_name')
 
-        if selected_block_name:
-            try:
-                block = Block.objects.get(block_name=selected_block_name)
-                rooms = Room.objects.filter(block=block, is_available=True)
-            except Block.DoesNotExist:
-                rooms = Room.objects.none()
+    blocks = Block.objects.all()
+    rooms = Room.objects.none()
+    departments = Department.objects.all()
+    selected_block_name = request.GET.get('block_name')
 
-        if request.method == 'POST':
-            room_id = request.POST.get('room')
-            department_id = request.POST.get("department")
-            booking_date = request.POST.get('date')
-            start_time = request.POST.get('start_time')
-            end_time = request.POST.get('end_time')
-            purpose = request.POST.get('purpose')
+    if selected_block_name:
+        try:
+            block = Block.objects.get(block_name=selected_block_name)
+            rooms = Room.objects.filter(block=block, is_available=True)
+        except Block.DoesNotExist:
+            rooms = Room.objects.none()
 
-            # Conflict check
-            conflict = Booking.objects.filter(
-                room_id=room_id,
-                date=booking_date
-            ).filter(
-                Q(start_time__lt=end_time) & Q(end_time__gt=start_time)
-            ).exists()
+    if request.method == 'POST':
+        room_id = request.POST.get('room')
+        department_id = request.POST.get("department")
+        booking_date = request.POST.get('date')
+        start_time = request.POST.get('start_time')
+        end_time = request.POST.get('end_time')
+        purpose = request.POST.get('purpose')
 
-            if conflict:
-                messages.error(request, "Room already booked for selected time.")
-                return redirect('create_booking')
+        # Conflict check
+        conflict = Booking.objects.filter(
+            room_id=room_id,
+            date=booking_date
+        ).filter(
+            Q(start_time__lt=end_time) & Q(end_time__gt=start_time)
+        ).exists()
 
-            Booking.objects.create(
-                user=request.user,
-                room_id=room_id,
-                department_id=department_id,  
-                date=booking_date,
-                start_time=start_time,
-                end_time=end_time,
-                purpose=purpose,
-                status="Pending"
-            )
+        if conflict:
+            messages.error(request, "Room already booked for selected time.")
+            return redirect('create_booking')
 
-            messages.success(request, "Booking request submitted successfully!")
-            return redirect('dashboard')
+        Booking.objects.create(
+            user=request.user,
+            room_id=room_id,
+            department_id=department_id,
+            date=booking_date,
+            start_time=start_time,
+            end_time=end_time,
+            purpose=purpose,
+            status="Pending"
+        )
 
-        return render(request, 'create_booking.html', {
+        messages.success(request, "Booking request submitted successfully!")
+        return redirect('dashboard')
+
+    return render(request, 'create_booking.html', {
         'blocks': blocks,
         'rooms': rooms,
-        'departments': departments,   
+        'departments': departments,
         'selected_block_name': selected_block_name
     })
 
 
+# -------------------------
 # Manage Bookings (Admin)
 # -------------------------
-
 @login_required
 @user_passes_test(is_admin)
 def manage_bookings(request):
     bookings = Booking.objects.all().order_by('-date')
     return render(request, "manage_booking.html", {"bookings": bookings})
+
+
+# -------------------------
+# Booking Detail
+# -------------------------
+@login_required
 def booking_detail(request, booking_id):
     booking = get_object_or_404(Booking, id=booking_id)
     return render(request, "booking_detail.html", {"booking": booking})
 
+
 # -------------------------
 # Approve Booking
 # -------------------------
-
 @login_required
 @user_passes_test(is_admin)
 def approve_booking(request, booking_id):
@@ -231,18 +228,14 @@ def approve_booking(request, booking_id):
     booking = get_object_or_404(Booking, id=booking_id)
     booking.status = "Approved"
     booking.save()
-    return redirect("dashboard")
 
     messages.success(request, "Booking Approved Successfully.")
-    return redirect("manage_bookings")
-def approve_bookings(request):
-    bookings = Booking.objects.filter(status="Pending")
-    return render(request, "approve_bookings.html", {"bookings": bookings})
+    return redirect("approve_bookings")   # ✅ FIXED
+
 
 # -------------------------
 # Reject Booking
 # -------------------------
-
 @login_required
 @user_passes_test(is_admin)
 def reject_booking(request, booking_id):
@@ -252,19 +245,29 @@ def reject_booking(request, booking_id):
     booking.save()
 
     messages.error(request, "Booking Rejected.")
-    return redirect("manage_bookings")
+    return redirect("approve_bookings")   # ✅ FIXED
+
+
+# -------------------------
+# Approve Bookings Page
+# -------------------------
+@login_required
+@user_passes_test(is_admin)
+def approve_bookings(request):
+    bookings = Booking.objects.filter(status="Pending")
+    return render(request, "approve_bookings.html", {"bookings": bookings})
 
 
 # -------------------------
 # Available Rooms Today
-
+# -------------------------
 @login_required
 def available_rooms_today(request):
 
     today = timezone.now().date()
 
     booked_rooms = Booking.objects.filter(date=today) \
-                                   .values_list('room_id', flat=True)
+        .values_list('room_id', flat=True)
 
     available_rooms = Room.objects.exclude(id__in=booked_rooms)
 
@@ -276,7 +279,6 @@ def available_rooms_today(request):
 # -------------------------
 # AJAX Load Rooms
 # -------------------------
-
 @login_required
 def load_rooms(request):
 
@@ -291,10 +293,7 @@ def load_rooms(request):
     )
 
     room_data = [
-        {
-            "id": room.id,
-            "name": room.room_name
-        }
+        {"id": room.id, "name": room.room_name}
         for room in rooms
     ]
 

@@ -1,10 +1,5 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
-from django.contrib.auth.models import User
-from django.contrib import admin
-from .models import Room,RoomType
-
-admin.site.register(Room)
 from .models import (
     Department,
     User,
@@ -13,15 +8,20 @@ from .models import (
     Hall,
     Booking,
     Report,
+    RoomType
 )
 
-# Register Department
+# -------------------------
+# Department
+# -------------------------
 @admin.register(Department)
 class DepartmentAdmin(admin.ModelAdmin):
     list_display = ('department_name', 'head_of_department', 'email_id', 'contact_number')
 
 
-# Register Custom User
+# -------------------------
+# Custom User
+# -------------------------
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
     model = User
@@ -31,50 +31,67 @@ class CustomUserAdmin(UserAdmin):
     )
 
 
+# -------------------------
+# Block
+# -------------------------
 @admin.register(Block)
 class BlockAdmin(admin.ModelAdmin):
     list_display = ('block_name',)
 
 
-# Register Hall
+# -------------------------
+# Room
+# -------------------------
+@admin.register(Room)
+class RoomAdmin(admin.ModelAdmin):
+    list_display = ('room_name', 'block', 'floor', 'room_type', 'is_available')
+
+
+# -------------------------
+# Hall
+# -------------------------
 @admin.register(Hall)
 class HallAdmin(admin.ModelAdmin):
     list_display = ('hall_name', 'hall_capacity', 'location', 'department')
 
 
-# Register RoomDepartment
-#@admin.register(RoomDepartment)
-#class RoomDepartmentAdmin(admin.ModelAdmin):
- #   list_display = ('room', 'department', 'class_dept')
-
-
-# Register Booking
+# -------------------------
+# Booking
+# -------------------------
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
     list_display = (
-        'id',          
+        'id',   # OK if Booking has default id
         'room',
         'user',
         'date',
         'start_time',
         'end_time',
-        'status'       
+        'status'
     )
-
     list_filter = ('status', 'date')
-    search_fields = ('user__username', 'room')
+    search_fields = ('user__username', 'room__room_name')
 
 
-# Register Report
+# -------------------------
+# Report ✅ FIXED HERE
+# -------------------------
 @admin.register(Report)
 class ReportAdmin(admin.ModelAdmin):
-    list_display = ('report_id', 'booking', 'status', 'reported_at')
+
+    # ✅ CHANGE THIS BASED ON YOUR MODEL
+
+    # OPTION 1 (MOST COMMON)
+    # If your model has report_id:
+    list_display = ('report_id', 'booking', 'status')
+
+    # OPTION 2 (if you actually have id field)
+    # list_display = ('id', 'booking', 'status')
 
 
-# Register EmailNotification
-#@admin.register(EmailNotification)
-#class EmailNotificationAdmin(admin.ModelAdmin):
-#    list_display = ('notification_id', 'booking', 'sent_time')
-
-
-admin.site.register(RoomType)
+# -------------------------
+# RoomType
+# -------------------------
+@admin.register(RoomType)
+class RoomTypeAdmin(admin.ModelAdmin):
+    list_display = ('id', 'type_name')  # adjust if needed

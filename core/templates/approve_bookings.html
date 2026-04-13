@@ -5,7 +5,7 @@
     <h2 class="mb-4">Pending Bookings for Approval</h2>
 
     {% if bookings %}
-    <table class="table table-bordered">
+    <table class="table table-bordered table-striped">
         <thead class="table-dark">
             <tr>
                 <th>User</th>
@@ -18,6 +18,7 @@
                 <th>Action</th>
             </tr>
         </thead>
+
         <tbody>
             {% for booking in bookings %}
             <tr>
@@ -27,20 +28,36 @@
                 <td>{{ booking.department.department_name }}</td>
                 <td>{{ booking.start_time }}</td>
                 <td>{{ booking.end_time }}</td>
-                <td>{{ booking.status }}</td>
+
+                <!-- STATUS BADGE -->
+                <td>
+                    <span class="badge bg-warning text-dark">
+                        {{ booking.status }}
+                    </span>
+                </td>
+
+                <!-- ACTION BUTTONS -->
                 <td>
                     <a href="{% url 'approve_booking' booking.id %}"
-                        class="btn btn-success btn-sm">Approve</a>
+                       class="btn btn-success btn-sm">
+                        Approve
+                    </a>
 
                     <a href="{% url 'reject_booking' booking.id %}"
-                        class="btn btn-danger btn-sm">Reject</a>
+                       class="btn btn-danger btn-sm">
+                        Reject
+                    </a>
                 </td>
             </tr>
             {% endfor %}
         </tbody>
+
     </table>
+
     {% else %}
-        <p>No pending bookings.</p>
+        <div class="alert alert-info text-center">
+            No pending bookings.
+        </div>
     {% endif %}
 </div>
 
