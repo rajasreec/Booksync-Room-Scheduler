@@ -278,14 +278,24 @@ def available_rooms_today(request):
 
     today = timezone.now().date()
 
-    booked_rooms = Booking.objects.filter(date=today) \
-        .values_list('room_id', flat=True)
+    booked_rooms_today = Booking.objects.filter(
+        date=today,
+        status="Approved"
+    ).values("room").distinct().count()
+    print("Today's date:", today)
+    print("Booked rooms today:", booked_rooms_today)
 
-    available_rooms = Room.objects.exclude(id__in=booked_rooms)
+    available_rooms = Room.objects.exclude(
+        id__in=booked_rooms
+    )
 
-    return render(request, 'available_rooms_today.html', {
-        'rooms': available_rooms
-    })
+    total_rooms = Room.objects.count()
+
+    context = {
+        'rooms': available_rooms,
+        'total_rooms': total_rooms,
+        'available_rooms_count': available_rooms.count(),
+    }
 
 
 # -------------------------
