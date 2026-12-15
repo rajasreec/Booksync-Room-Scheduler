@@ -81,23 +81,31 @@ The application implements Role-Based Access Control (RBAC) to ensure that users
 ```bash
 1. Clone the repository
 git clone https://github.com/rajasreec/BookSync_Room-Scheduler.git
+
 2. Navigate to the project directory
 cd BookSync_Room-Scheduler
+
 3. Create a virtual environment
 python3 -m venv venv
+
 4. Activate the virtual environment
 For Linux/macOS:
 source venv/bin/activate
 For Windows:
 venv\Scripts\activate
+
 5. Install the dependencies
 pip install -r requirements.txt
+
 6. Apply database migrations
 python manage.py migrate
+
 7. Create an administrator account
 python manage.py createsuperuser
+
 8. Start the development server
 python manage.py runserver
+
 ```
 ## Future Enhancements
 - Email notifications for booking updates.
@@ -109,5 +117,5 @@ python manage.py runserver
 ## Author
 Rajasree C
 
-## Computer Science Graduate | Aspiring AI & Machine Learning Engineer
-## GitHub: @rajasreec
+/n Computer Science Graduate | Aspiring AI & Machine Learning Engineer
+GitHub: @rajasreec
