@@ -125,6 +125,6 @@ python manage.py runserver
 ## Author
 Rajasree C
 
-Aspiring AI & Machine Learning Engineer
+Aspiring Machine Learning Engineer
 
-GitHub: @rajasreec
+GitHub: github.com/rajasreec
