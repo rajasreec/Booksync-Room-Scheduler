@@ -11,7 +11,7 @@ By replacing traditional manual booking procedures with a digital solution, Book
 The application implements Role-Based Access Control (RBAC) to ensure that users can access only the functionalities permitted by their assigned roles.
 
 ## Features
--> 1. User Authentication and Authorization
+1. User Authentication and Authorization
     The system provides secure authentication for registered users.
     Users can:
       - Register an account.
@@ -20,7 +20,7 @@ The application implements Role-Based Access Control (RBAC) to ensure that users
       - Access features according to their assigned role.
       - Maintain authenticated sessions.
     Role-based access ensures that unauthorized users cannot access administrative functionalities.
--> Room management
+2. Room management
     The room management module allows authorized users to maintain information about available rooms.
     Room information can include:
       - Room name or number
@@ -30,7 +30,7 @@ The application implements Role-Based Access Control (RBAC) to ensure that users
       - Floor
       - Availability status
     This makes it easier for users to identify a room suitable for a particular activity.
--> Real-time booking
+3. Real-time booking
     Users can check whether a room is available before making a booking.
     The system considers:
       - Booking date
@@ -39,7 +39,7 @@ The application implements Role-Based Access Control (RBAC) to ensure that users
       - Selected room
       - Existing bookings
     This allows users to select an available room without relying on manual confirmation.
--> Booking history
+4. Booking history
     The system maintains a record of previous booking activities.
     Users can review:
       - Previously booked rooms
@@ -48,7 +48,7 @@ The application implements Role-Based Access Control (RBAC) to ensure that users
       - Booking purposes
       - Booking status
     Maintaining booking history makes it easier to track room usage and previous reservations.
--> Admin dashboard
+5. Admin dashboard
     The dashboard provides an overview of the room booking system.
     It can display information such as:
       - Total number of rooms
@@ -119,4 +119,5 @@ python manage.py runserver
 Rajasree C
 
 Aspiring AI & Machine Learning Engineer
+
 GitHub: @rajasreec
