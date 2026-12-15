@@ -69,12 +69,19 @@ The application implements Role-Based Access Control (RBAC) to ensure that users
 
 ## Application Workflow
 1.Users log in using their registered credentials.
+
 2.The system identifies their assigned role and permissions.
+
 3.Users check the availability of rooms.
+
 4.Users submit booking requests by selecting the required room, date, and time.
+
 5.The system checks for scheduling conflicts.
+
 6.Authorized administrators review and manage booking requests.
+
 7.Users can track their booking status and view booking history.
+
 
 ## Installation and Setup
 
