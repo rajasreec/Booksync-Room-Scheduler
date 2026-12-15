@@ -108,7 +108,6 @@ python manage.py runserver
 
 ## Author
 Rajasree C
-Computer Science Graduate | Aspiring AI & Machine Learning Engineer
-GitHub: @rajasreec
-Project Repository: BookSync – Room Scheduler
-BookSync – Simplifying Institutional Room Reservations Through Technology.
+
+## Computer Science Graduate | Aspiring AI & Machine Learning Engineer
+## GitHub: @rajasreec
