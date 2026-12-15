@@ -91,6 +91,7 @@ python3 -m venv venv
 4. Activate the virtual environment
 For Linux/macOS:
 source venv/bin/activate
+
 For Windows:
 venv\Scripts\activate
 
@@ -117,5 +118,5 @@ python manage.py runserver
 ## Author
 Rajasree C
 
-/n Computer Science Graduate | Aspiring AI & Machine Learning Engineer
+Aspiring AI & Machine Learning Engineer
 GitHub: @rajasreec
